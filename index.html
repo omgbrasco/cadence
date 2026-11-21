@@ -332,6 +332,25 @@ function hasUnseenReport(){
 function markReportSeen(){
   const r=latestReport(); if(r)local.set(RPTSEENKEY,String(r.ts||0));
 }
+/* Token-only setup: look for an existing gist that holds cadence.json, so a
+   second device joins the same file instead of making a new one. Create a
+   secret one only if none exists. */
+async function findOrCreateGist(){
+  const token=local.get(TKEY);
+  const h={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','Content-Type':'application/json'};
+  for(let page=1;page<=10;page++){
+    const res=await fetch('https://api.github.com/gists?per_page=100&page='+page,{headers:h});
+    if(!res.ok) throw new Error('GitHub said '+res.status+(res.status===401?' — token rejected':''));
+    const list=await res.json();
+    const hit=list.find(g=>g.files&&g.files['cadence.json']);
+    if(hit){ local.set(GKEY,hit.id); flash('Found your sync file — connected'); return hit.id; }
+    if(list.length<100) break;
+  }
+  const res=await fetch('https://api.github.com/gists',{method:'POST',headers:h,
+    body:JSON.stringify({description:'Cadence sync file',public:false,files:{'cadence.json':{content:JSON.stringify(S,null,1)}}})});
+  if(!res.ok) throw new Error('GitHub said '+res.status+' — could not create the sync file');
+  const g=await res.json(); local.set(GKEY,g.id); flash('Sync file created — connected'); return g.id;
+}
 async function gistFetch(method,body){
   const token=local.get(TKEY), id=local.get(GKEY);
   if(!token||!id) throw new Error('Add your token and gist ID in More first.');
@@ -651,7 +670,7 @@ function vMore(){
     <div class="btns"><button class="btn big" id="doimp">Import</button></div></div>
 
     <div class="panel"><h2>Sync across devices</h2>
-    <p class="lede">Your file lives in a private GitHub gist, shared by every device.</p>
+    <p class="lede">Your file lives in a private GitHub gist, shared by every device. Only need a token: <a href="https://github.com/settings/tokens/new?scopes=gist&description=Cadence" target="_blank" rel="noopener">make one here</a> (gist box is pre-ticked), paste it below, hit Save. The app finds or creates your sync file itself. Leave Gist ID blank.</p>
     <label class="field"><span>Gist ID ${hasG?'· saved':''}</span><input id="s-gist" placeholder="a1b2c3…" value="${esc(local.get(GKEY)||'')}"></label>
     <label class="field"><span>GitHub token, gist scope only ${hasT?'· saved on this device':''}</span><input id="s-token" type="password" placeholder="${hasT?'••••••••  leave blank to keep':'github_pat_… or ghp_…'}"></label>
     <div class="btns">
@@ -778,7 +797,9 @@ document.addEventListener('click',e=>{
     const g=document.getElementById('s-gist').value.trim(), t=document.getElementById('s-token').value.trim();
     if(g)local.set(GKEY,g); if(t)local.set(TKEY,t);
     S.autoSync=document.getElementById('s-auto').checked;
-    save(false); flash('Connection saved'); pullGist();
+    save(false);
+    if(local.get(TKEY)&&!local.get(GKEY)){ findOrCreateGist().then(()=>{render();pullGist();}).catch(err=>flash(err.message)); }
+    else { flash('Connection saved'); pullGist(); }
   }
   if(id==='s-pull')pullGist();
   if(id==='s-push')pushGist();

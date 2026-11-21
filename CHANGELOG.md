@@ -2,6 +2,31 @@
 
 Plain-English record of every version of this app. Newest first.
 
+## 2026-11-20 — Sync setup is now one step: just make a token
+
+**What changed:** Turning on sync used to take five steps, including
+copying the whole data file into a new gist by hand and copying its ID
+between devices. That's hard to do on a phone. Now the Sync panel has a
+link that opens GitHub's "new token" page with the right box already
+ticked. You make the token, paste it into the app, and hit Save. That's it.
+
+The app then looks through your gists for one holding `cadence.json`.
+If it finds one, it connects to it. That means your second and third
+devices join the same file instead of making a new one. If there isn't
+one yet, it makes a private (secret) one for you from whatever is on that
+device. The Gist ID box still works if you want to type one in yourself.
+
+The offline helper's version was bumped so installed copies pick up
+the change.
+
+**How it was checked:** The code passed a syntax check. The find-or-create
+step was run against a fake GitHub that had (a) an existing Cadence gist,
+where it connected to it, and (b) no gists, where it created one.
+
+**Couldn't do:** The token is still yours to make, since credentials are
+never made for you. This hasn't been tried against the real GitHub yet,
+because sync has never been turned on.
+
 ## 2026-09-11 — Desktop layout, and a fix for updates not reaching your phone
 
 **What changed:** Two things.

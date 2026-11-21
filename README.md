@@ -40,11 +40,9 @@ It works offline after the first load. Changes save instantly on the device you 
 
 Your data lives in one private gist that every device reads and writes.
 
-1. Go to **gist.github.com**. Filename `cadence.json`, paste in the contents of `data/cadence.json`. Click **Create secret gist**.
-2. Copy the **gist ID** from the URL — the long string after your username.
-3. Go to **github.com/settings/tokens** → Tokens (classic) → **Generate new token**. Name it `cadence`, tick only the **gist** scope, no expiry or a long one. Copy the token.
-4. Open the app, go to **Sync**, paste the gist ID and token, hit **Save connection**.
-5. Repeat step 4 on every other device. Same gist ID, same token.
+1. Open the app, go to **Sync**, tap **make one here**. GitHub opens with the **gist** box already ticked. Set a long expiry, hit **Generate token**, copy it.
+2. Paste the token into the app, leave Gist ID blank, hit **Save connection**. The app finds your Cadence gist, or makes a private one if you don't have one yet.
+3. Repeat step 2 on every other device with the same token. They all join the same file.
 
 From then on: the app pulls when you open or switch back to it, and pushes after every change. Edits from two devices merge rather than overwrite — completions, metrics, and notes union together, and the more recently edited device wins any direct conflict.
 
