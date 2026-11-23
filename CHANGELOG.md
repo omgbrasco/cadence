@@ -2,6 +2,35 @@
 
 Plain-English record of every version of this app. Newest first.
 
+## 2026-11-22 — Phone alerts that update themselves
+
+**What changed:** Every time the app syncs, it now also writes a calendar
+file (`cadence.ics`) into your private sync gist, next to your data. Once
+sync is on, the Reminders panel shows a **Subscribe to alerts** button.
+Tap it once on your iPhone and your Calendar app subscribes to that file.
+From then on you get a real phone alert at each routine's time, even with
+Cadence closed. When you add, change or remove a routine, the calendar
+picks up the change on its own. Nothing has to be downloaded again.
+
+Repeats now start from the day each routine was created, so weekly and
+monthly ones land on a steady day instead of "whatever day you last
+downloaded the file."
+
+The old one-time download button and in-app reminders are still there.
+
+Also: the GitHub repo was made public (with Braedon's OK) and GitHub
+Pages was turned on, so the app is live at omgbrasco.github.io/cadence.
+Your data was never in the repo. It stays in the private gist.
+
+**How it was checked:** Syntax check passed. The calendar file was
+generated for a sample weekly routine and the subscribe link came out
+right.
+
+**Couldn't do:** The button only shows up after sync is turned on (the
+token step). iPhone checks subscribed calendars on its own schedule.
+Setting it to every 15 minutes is a phone setting that only you can
+change.
+
 ## 2026-11-20 — Sync setup is now one step: just make a token
 
 **What changed:** Turning on sync used to take five steps, including

@@ -180,6 +180,7 @@ const CAD=[
  {id:'yearly',label:'Yearly',short:'year',rrule:'FREQ=YEARLY'}];
 const CATS={body:'#FF6E6A',mind:'#3FE0B8',home:'#FFB454',work:'#6FA8FF',money:'#C7A6FF',people:'#9BD15A',craft:'#4FD0E0'};
 const METRICS=[['steps','Steps'],['sleep','Sleep (h)'],['rhr','Resting HR'],['workouts','Workouts'],['weight','Weight'],['mood','Mood 1-5'],['energy','Energy 1-5']];
+const OKEY='cadence-gist-owner';
 const KEY='cadence-state-v3', TKEY='cadence-token', GKEY='cadence-gist', FBKEY='cadence-feedback-v1', RPTSEENKEY='cadence-report-seen';
 const ICONS={
   today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>',
@@ -343,13 +344,13 @@ async function findOrCreateGist(){
     if(!res.ok) throw new Error('GitHub said '+res.status+(res.status===401?' — token rejected':''));
     const list=await res.json();
     const hit=list.find(g=>g.files&&g.files['cadence.json']);
-    if(hit){ local.set(GKEY,hit.id); flash('Found your sync file — connected'); return hit.id; }
+    if(hit){ local.set(GKEY,hit.id); if(hit.owner&&hit.owner.login)local.set(OKEY,hit.owner.login); flash('Found your sync file — connected'); return hit.id; }
     if(list.length<100) break;
   }
   const res=await fetch('https://api.github.com/gists',{method:'POST',headers:h,
-    body:JSON.stringify({description:'Cadence sync file',public:false,files:{'cadence.json':{content:JSON.stringify(S,null,1)}}})});
+    body:JSON.stringify({description:'Cadence sync file',public:false,files:{'cadence.json':{content:JSON.stringify(S,null,1)},'cadence.ics':{content:ics()}}})});
   if(!res.ok) throw new Error('GitHub said '+res.status+' — could not create the sync file');
-  const g=await res.json(); local.set(GKEY,g.id); flash('Sync file created — connected'); return g.id;
+  const g=await res.json(); local.set(GKEY,g.id); if(g.owner&&g.owner.login)local.set(OKEY,g.owner.login); flash('Sync file created — connected'); return g.id;
 }
 async function gistFetch(method,body){
   const token=local.get(TKEY), id=local.get(GKEY);
@@ -364,6 +365,7 @@ async function pullGist(quiet){
   try{
     pill('syncing…');
     const g=await gistFetch('GET');
+    if(g.owner&&g.owner.login)local.set(OKEY,g.owner.login);
     const f=g.files['cadence.json']||Object.values(g.files)[0];
     let raw=f.truncated? await (await fetch(f.raw_url)).text() : f.content;
     const remote=JSON.parse(raw);
@@ -413,7 +415,7 @@ function isTyping(){
 async function pushGist(quiet){
   try{
     pill('syncing…');
-    await gistFetch('PATCH',{files:{'cadence.json':{content:JSON.stringify(S,null,1)}}});
+    await gistFetch('PATCH',{files:{'cadence.json':{content:JSON.stringify(S,null,1)},'cadence.ics':{content:ics()}}});
     pill('synced '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),'live');
     if(!quiet)flash('Pushed to cloud');
   }catch(e){ pill('sync error','off'); if(!quiet)alert(e.message); }
@@ -446,13 +448,17 @@ function scheduleAll(){
     },t-new Date()));
   });
 }
+function feedUrl(){
+  const id=local.get(GKEY), who=local.get(OKEY);
+  return id&&who?'https://gist.githubusercontent.com/'+who+'/'+id+'/raw/cadence.ics':'';
+}
 function ics(){
   const dt=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00';
   const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Cadence//EN','CALSCALE:GREGORIAN','X-WR-CALNAME:Cadence routines'];
   S.routines.filter(r=>!r.archived).forEach(r=>{
     const c=CAD.find(x=>x.id===r.cadence)||CAD[0];
     const [h,m]=(r.time||'08:00').split(':').map(Number);
-    const s=new Date(); s.setHours(h,m,0,0);
+    const s=r.created&&/^\d{4}-\d\d-\d\d$/.test(r.created)?new Date(r.created+'T00:00:00'):new Date(); s.setHours(h,m,0,0);
     const e=new Date(s.getTime()+18e5);
     L.push('BEGIN:VEVENT','UID:'+r.id+'@cadence','DTSTAMP:'+dt(new Date()),'DTSTART:'+dt(s),'DTEND:'+dt(e),
       'RRULE:'+c.rrule,'SUMMARY:'+r.name.replace(/[,;]/g,' '),
@@ -682,8 +688,12 @@ function vMore(){
     <div class="btns"><button class="btn ghost" id="s-clear">Forget token on this device</button></div></div>
 
     <div class="panel"><h2>Reminders</h2>
-    <p class="lede">Status: ${notif}. For alerts that always land, use the calendar file — it puts every routine on its real repeat schedule in Apple or Google Calendar.</p>
-    <div class="btns"><button class="btn" id="notif">Turn on in-app reminders</button><button class="btn ghost" id="dlics">Download calendar file</button></div></div>
+    ${feedUrl()?`<p class="lede"><b>Phone alerts that stay up to date:</b> tap Subscribe once. Your phone's Calendar then alerts you at each routine's time, and picks up changes you make here on its own.</p>
+    <div class="btns"><a class="btn big" href="${esc(feedUrl().replace(/^https:/,'webcal:'))}">Subscribe to alerts</a></div>
+    <p class="lede" style="margin-top:8px">iPhone: after subscribing, go to Settings → Calendar → Accounts → Fetch New Data and pick "Every 15 minutes" so changes show up fast.</p>`
+    :`<p class="lede">Turn on Sync first. Then a Subscribe button appears here that puts live, auto-updating alerts in your phone's Calendar.</p>`}
+    <p class="lede">In-app status: ${notif}. These only fire while the app is open.</p>
+    <div class="btns"><button class="btn ghost" id="notif">Turn on in-app reminders</button><button class="btn ghost" id="dlics">Download calendar file once</button></div></div>
 
     <div class="panel"><h2>Install as an app</h2>
     <p class="lede">iPhone: open in Safari, tap Share, then Add to Home Screen.<br>
