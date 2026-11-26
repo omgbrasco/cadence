@@ -2,6 +2,33 @@
 
 Plain-English record of every version of this app. Newest first.
 
+## 2026-11-26 — Self-tracking: the app now learns how you actually use it
+
+**What changed:** Cadence now keeps a small private log of what you do in
+it. That's when you open it, how long you stay, which tabs you use, when
+you check off a routine, and how late that was compared to its set time.
+These are called "events." They're saved in your own data file next to
+your routines, synced through your private gist, and kept for 90 days.
+Nothing goes to any outside company or tracking service.
+
+A new **You** view under Insights shows the last 7 days: opens, time in
+the app, routines finished, how often you hit them within an hour of
+their time, when you usually open the app, and which daily routines you
+miss most. There's a switch there to turn tracking off. Turning it off
+also erases the log.
+
+Why: two uses. First, to see your real habits instead of the ones you
+plan. Second, any AI you hand the data file to can now see which parts of
+the app you actually use, so improvements are based on real use, not
+guesses. AI-CONTEXT.md explains the events so an AI can read them.
+
+**How it was checked:** Loaded in a headless browser at phone size. A
+check-off logged a `routine_done` event with its lateness. The You view
+showed it, and no errors came up.
+
+**Couldn't do:** Nothing is collected outside Cadence (other apps, Screen
+Time). A web app can't see that.
+
 ## 2026-11-22 — Phone alerts that update themselves
 
 **What changed:** Every time the app syncs, it now also writes a calendar

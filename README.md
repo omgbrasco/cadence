@@ -86,6 +86,7 @@ One JSON object. Stable enough that an AI can edit it without breaking anything.
 | `metrics` | `{"YYYY-MM-DD": {steps, sleep, rhr, workouts, weight, mood, energy, note}}` | One record per day. |
 | `goals[]` | `{id, title, metric, target, current, due}` | Bigger than a routine. |
 | `journal[]` | `{id, date, text}` | The memory. Context the numbers miss. |
+| `events[]` | `{id, t, e, p}` | Private usage log (opens, time in app, tabs, check-offs and how late). Last 90 days. Turn off in Insights → You. |
 | `updated` | epoch ms | Drives sync conflict resolution. Bump it when you edit the file by hand. |
 
 Keep existing `id` values when editing. New ones just need to be unique.

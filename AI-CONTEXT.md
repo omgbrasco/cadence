@@ -15,6 +15,7 @@ A single JSON file tracking my routines across seven cycle lengths, plus daily h
   "metrics":  { "YYYY-MM-DD": { "steps","sleep","rhr","workouts","weight","mood","energy","note" } },
   "goals":    [ { "id","title","metric","target","current","due" } ],
   "journal":  [ { "id","date","text" } ],
+  "events":   [ { "id","t","e","p" } ],   // my own usage log, last 90 days
   "updated":  <epoch ms>
 }
 ```
@@ -41,6 +42,7 @@ A missing key means zero, not missing data. Absence is a real signal.
 ## How to analyze it well
 
 - **Completion rate** per routine = periods at or above target ÷ periods since `created`. Compare against the routine's own history, not against other routines.
+- **`events` is how I actually behave, not what I intend.** `t` is a ms timestamp, `e` the event (`app_open`, `app_hide` with `p.secs`, `tab_view`, `routine_done`/`routine_step`/`routine_undo` with `p.late` = minutes after the routine's set time, `sync_error`). Use it to spot when I really do things, what I avoid, and which parts of the app I never touch.
 - **A broken streak is more informative than a long one.** Look at *when* things fell off and what else changed that week in `metrics` and `journal`.
 - **Correlate honestly.** Small n. Say "these moved together" rather than "this caused that", and name the sample size.
 - **Watch for cadence mismatch.** A routine repeatedly hit at 40% may not be a willpower problem — it may belong at a longer cadence or a lower target.
