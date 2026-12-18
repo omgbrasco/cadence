@@ -2,6 +2,18 @@
 
 Plain-English record of every version of this app. Newest first.
 
+## 2026-12-18 — README: correct hosting steps
+
+**What changed:** The "Put it online" section told you to create the repo and
+pick branch `main`. The repo already exists, the branch is `master`, and the
+app has been live at https://omgbrasco.github.io/cadence/ since September.
+The section now says that and gives the one-setting fix if Pages ever needs
+setting up again. No app code changed.
+
+**Couldn't do:** check the live page from the cloud (its network blocks
+github.io). Pages deployment history shows the latest version deployed
+successfully on 2026-11-26.
+
 ## 2026-11-26 — Self-tracking: the app now learns how you actually use it
 
 **What changed:** Cadence now keeps a small private log of what you do in
