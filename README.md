@@ -21,13 +21,9 @@ cadence/
 
 You need it hosted so the phone, PC, and MacBook all reach the same URL.
 
-The repo already exists at github.com/omgbrasco/cadence, so this is one setting:
+**It's already live at https://omgbrasco.github.io/cadence/** (GitHub Pages has served it since 2026-09-11, and every push to `master` redeploys it in about a minute).
 
-1. Open [Settings → Pages](https://github.com/omgbrasco/cadence/settings/pages).
-2. Under Source pick **Deploy from a branch**, branch **`master`** (this repo has no `main`), folder `/ (root)`. Save.
-3. Wait about a minute. The app is at **https://omgbrasco.github.io/cadence/**.
-
-Checked 2026-12-17: served from a `/cadence/` subpath the way Pages does it, the app loads with no errors on a phone-sized and a desktop screen, and the offline service worker registers.
+If you ever need to set it up again: open [Settings → Pages](https://github.com/omgbrasco/cadence/settings/pages), pick **Deploy from a branch**, branch **`master`** (this repo has no `main`), folder `/ (root)`, and save.
 
 The repo being public only exposes the app code. Your actual routine data lives somewhere else — see step 3.
 
