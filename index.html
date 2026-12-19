@@ -339,13 +339,17 @@ function merge(a,b){ // b = other state; newer wins on conflicts
   const newer = (b.updated||0) > (a.updated||0) ? b : a, older = newer===a?b:a;
   const out={routines:[],logs:{},metrics:{},goals:[],journal:[],updated:Math.max(a.updated||0,b.updated||0),v:3,autoSync:newer.autoSync!==undefined?newer.autoSync:older.autoSync};
   const byId=(arr)=>Object.fromEntries((arr||[]).map(x=>[x.id,x]));
+  // Deletions travel with the data: without this, a routine deleted on one
+  // device came straight back from the other device's copy on the next sync.
+  out.deleted=Object.assign({},older.deleted||{},newer.deleted||{});
   ['routines','goals','journal'].forEach(k=>{
     const o=byId(older[k]), n=byId(newer[k]);
-    out[k]=Object.values(Object.assign({},o,n));
+    out[k]=Object.values(Object.assign({},o,n)).filter(x=>!out.deleted[x.id]);
   });
+  out.seeded=!!(a.seeded||b.seeded);
   out.metrics=Object.assign({},older.metrics||{},newer.metrics||{});
   const ids=new Set([...Object.keys(older.logs||{}),...Object.keys(newer.logs||{})]);
-  ids.forEach(id=>{ out.logs[id]=Object.assign({},(older.logs||{})[id]||{},(newer.logs||{})[id]||{}); });
+  ids.forEach(id=>{ if(!out.deleted[id]) out.logs[id]=Object.assign({},(older.logs||{})[id]||{},(newer.logs||{})[id]||{}); });
   out.metricView=newer.metricView||older.metricView;
   out.track=newer.track!==undefined?newer.track:older.track;
   out.events=pruneEvents(Object.values(Object.assign({},byId(older.events),byId(newer.events))));
@@ -505,7 +509,13 @@ function ics(){
 }
 
 /* ============ seed ============ */
+// Record a deletion so sync does not bring the item back from another device.
+function forget(id){ S.deleted=S.deleted||{}; S.deleted[id]=Date.now(); }
+const SAMPLE_NAMES=['Morning light + water','Move 30 min','Deep work block','Read 20 min','Kitchen reset','Long training session','Weekly review','Laundry + linens','Call someone I care about','Deep clean rotation','Budget + subscriptions','Monthly retro','Quarterly goal reset','Car service + tires','Dentist','Insurance + rate shopping','Physical + bloodwork','Taxes','Year in review'];
+// Samples you never checked off. Anything with history is kept, even if it has a sample name.
+function untouchedSamples(){ return S.routines.filter(r=>SAMPLE_NAMES.includes(r.name)&&!Object.values(S.logs[r.id]||{}).some(n=>n>0)); }
 function seed(){
+  S.seeded=true;
   const mk=(n,c,cat,target,note,time)=>({id:uid(),name:n,cadence:c,cat,target,note:note||'',link:'',img:'',time:time||'',created:iso(new Date())});
   S.routines=[
     mk('Morning light + water','daily','body',1,'Within 30 min of waking.','07:00'),
@@ -759,6 +769,10 @@ function vMore(){
     Android: Chrome menu, then Install app.<br>
     Windows or Mac: Chrome or Edge, install icon in the address bar.</p></div>
 
+    <div class="panel"><h2>Start with your own routines</h2>
+    <p class="lede">Cadence comes with example routines. This removes the ones you never checked off and keeps everything you added or used.</p>
+    <div class="btns"><button class="btn ghost" id="clearsamples">Remove sample routines</button></div></div>
+
     <div class="panel"><div class="btns"><button class="btn warn" id="reset">Erase everything on this device</button></div></div>`;
 }
 
@@ -818,11 +832,11 @@ document.addEventListener('click',e=>{
     r.img=document.getElementById('e-img-'+id).value.trim();
     r.note=document.getElementById('e-note-'+id).value;
     editingId=null; save(); scheduleAll(); render(); flash('Routine updated');return;}
-  if(d.del){if(confirm('Delete this routine and its history?')){S.routines=S.routines.filter(r=>r.id!==d.del);delete S.logs[d.del];if(editingId===d.del)editingId=null;save();render();}return;}
+  if(d.del){if(confirm('Delete this routine and its history?')){S.routines=S.routines.filter(r=>r.id!==d.del);delete S.logs[d.del];forget(d.del);if(editingId===d.del)editingId=null;save();render();}return;}
   if(d.mv){S.metricView=d.mv;save();render();return;}
   if(d.gp||d.gm){const g=S.goals.find(x=>x.id===(d.gp||d.gm));g.current=Math.max(0,g.current+(d.gp?1:-1));save();render();return;}
-  if(d.gd){S.goals=S.goals.filter(x=>x.id!==d.gd);save();render();return;}
-  if(d.jd){S.journal=S.journal.filter(x=>x.id!==d.jd);save();render();return;}
+  if(d.gd){S.goals=S.goals.filter(x=>x.id!==d.gd);forget(d.gd);save();render();return;}
+  if(d.jd){S.journal=S.journal.filter(x=>x.id!==d.jd);forget(d.jd);save();render();return;}
   if(d.fbdel){FB.entries=FB.entries.filter(x=>x.id!==d.fbdel);saveFeedback();render();return;}
 
   const id=b.id;
@@ -861,7 +875,10 @@ document.addEventListener('click',e=>{
     if(txt.startsWith('{')){try{const o=JSON.parse(txt);if(!o.routines)throw 0;o.updated=o.updated||now();S=merge(S,o);save();render();flash('File merged');}catch(err){flash('That JSON did not parse');}}
     else{const n=parseRows(txt);save();render();flash(n?n+' days merged':'No dated rows found');}
   }
-  if(id==='reset'&&confirm('Erase all routines, history, and notes on this device?')){S={routines:[],logs:{},metrics:{},goals:[],journal:[],updated:now(),v:3};seed();save();render();}
+  if(id==='reset'&&confirm('Erase all routines, history, and notes on this device?')){const gone=Object.assign({},S.deleted||{});[...S.routines,...S.goals,...S.journal].forEach(x=>gone[x.id]=Date.now());S={routines:[],logs:{},metrics:{},goals:[],journal:[],deleted:gone,seeded:true,updated:now(),v:3};save();render();}
+  if(id==='clearsamples'){const list=untouchedSamples();if(!list.length){flash('No unused sample routines left');return;}
+    if(confirm('Remove '+list.length+' sample routine'+(list.length>1?'s':'')+' you never checked off? Your own routines and anything with history stay.')){
+      const ids=new Set(list.map(r=>r.id));S.routines=S.routines.filter(r=>!ids.has(r.id));ids.forEach(i=>{delete S.logs[i];forget(i);});save();render();flash('Samples removed');}}
   if(id==='s-save'){
     const g=document.getElementById('s-gist').value.trim(), t=document.getElementById('s-token').value.trim();
     if(g)local.set(GKEY,g); if(t)local.set(TKEY,t);
@@ -886,7 +903,8 @@ document.addEventListener('visibilitychange',()=>{
 (async function(){
   const raw=await readLocal();
   if(raw){ try{S=Object.assign(S,JSON.parse(raw));}catch(e){} }
-  if(!S.routines.length)seed();
+  // Samples only on a first-ever open. An empty list you made on purpose stays empty.
+  if(!raw&&!S.seeded&&!S.routines.length)seed();
   const fbraw=local.get(FBKEY);
   if(fbraw){ try{FB=Object.assign(FB,JSON.parse(fbraw));}catch(e){} }
   ready=true; render(); scheduleAll();
