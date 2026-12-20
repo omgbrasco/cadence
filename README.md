@@ -21,10 +21,9 @@ cadence/
 
 You need it hosted so the phone, PC, and MacBook all reach the same URL.
 
-1. Go to github.com and create a new **public** repository named `cadence`.
-2. Click **uploading an existing file** and drag in everything from this folder, keeping the `icons/` and `data/` folders intact.
-3. Repo **Settings → Pages**. Under Source pick **Deploy from a branch**, branch `main`, folder `/ (root)`. Save.
-4. Wait about a minute. Your app is at `https://YOURNAME.github.io/cadence/`.
+**It's already live at https://omgbrasco.github.io/cadence/** (GitHub Pages has served it since 2026-09-11, and every push to `master` redeploys it in about a minute).
+
+If you ever need to set it up again: open [Settings → Pages](https://github.com/omgbrasco/cadence/settings/pages), pick **Deploy from a branch**, branch **`master`** (this repo has no `main`), folder `/ (root)`, and save.
 
 The repo being public only exposes the app code. Your actual routine data lives somewhere else — see step 3.
 
