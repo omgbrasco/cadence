@@ -2,6 +2,25 @@
 
 Plain-English record of every version of this app. Newest first.
 
+## 2026-12-19 — Deleted routines stay deleted, and a one-tap way to clear the samples
+
+**What changed:**
+- Deleting a routine, goal or note now sticks. Before, if two devices were
+  synced, a routine you deleted on your phone came right back from the PC's
+  copy the next time they synced. Each deletion is now remembered in your data
+  file so every device drops it too.
+- If you deleted all your routines, the example routines came back the next
+  time you opened the app. Now examples only appear the very first time
+  Cadence opens on a new device.
+- **More → Remove sample routines** takes out the example routines you never
+  checked off. Anything you added yourself, or any example you actually used,
+  stays.
+- **Erase everything** no longer refills the app with examples.
+
+**Couldn't do:** test against your real synced data (that lives in your
+private gist, which the cloud can't read). Tested in Chrome with sample data:
+removing samples, reloading, emptying the list, and merging two devices where
+one deleted a routine.
 ## 2026-12-18 — README: correct hosting steps
 
 **What changed:** The "Put it online" section told you to create the repo and
