@@ -181,6 +181,9 @@ const CAD=[
 const CATS={body:'#FF6E6A',mind:'#3FE0B8',home:'#FFB454',work:'#6FA8FF',money:'#C7A6FF',people:'#9BD15A',craft:'#4FD0E0'};
 const METRICS=[['steps','Steps'],['sleep','Sleep (h)'],['rhr','Resting HR'],['workouts','Workouts'],['weight','Weight'],['mood','Mood 1-5'],['energy','Energy 1-5']];
 const OKEY='cadence-gist-owner';
+// AI loop copy: a second, separate token that can only write one private repo.
+const LTKEY='cadence-loop-token', LREPOKEY='cadence-loop-repo', LLASTKEY='cadence-loop-last';
+const LOOP_REPO_DEFAULT='omgbrasco/brain', LOOP_PATH='projects/cadence/cadence-data.json';
 const KEY='cadence-state-v3', TKEY='cadence-token', GKEY='cadence-gist', FBKEY='cadence-feedback-v1', RPTSEENKEY='cadence-report-seen';
 const ICONS={
   today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>',
@@ -290,7 +293,27 @@ function save(push){
     await writeLocal(JSON.stringify(S));
     flash('Saved');
     if(push!==false && local.get(TKEY) && local.get(GKEY) && S.autoSync!==false) pushGist(true);
+    pushLoopCopy(false);
   },350);
+}
+/* Save a copy of the data file into a private repo the daily AI loop can read.
+   At most every 3 hours unless forced. The token stays on this device and is
+   never written into any file. */
+async function pushLoopCopy(force){
+  const token=local.get(LTKEY); if(!token) return;
+  if(!force && Date.now()-Number(local.get(LLASTKEY)||0) < 3*3600*1000) return;
+  const repo=local.get(LREPOKEY)||LOOP_REPO_DEFAULT;
+  const url='https://api.github.com/repos/'+repo+'/contents/'+LOOP_PATH;
+  const h={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','Content-Type':'application/json'};
+  try{
+    let sha; const cur=await fetch(url,{headers:h,cache:'no-store'});
+    if(cur.ok) sha=(await cur.json()).sha; else if(cur.status!==404) throw new Error('GitHub said '+cur.status+(cur.status===401?' — loop token rejected':cur.status===403||cur.status===404?' — token can\'t reach '+repo:''));
+    const body=JSON.stringify(S,null,1);
+    const res=await fetch(url,{method:'PUT',headers:h,body:JSON.stringify({message:'Cadence data copy '+iso(new Date()),content:btoa(unescape(encodeURIComponent(body))),sha})});
+    if(!res.ok) throw new Error('GitHub said '+res.status+' — could not save the AI loop copy');
+    local.set(LLASTKEY,String(Date.now()));
+    if(force) flash('AI loop copy saved');
+  }catch(e){ track('loop_copy_error',{msg:String(e.message).slice(0,80)}); if(force) alert(e.message); }
 }
 function flash(m){const el=document.getElementById('toast');el.textContent=m;el.classList.add('on');clearTimeout(flash.t);flash.t=setTimeout(()=>el.classList.remove('on'),1500);}
 function pill(txt,cls){const p=document.getElementById('syncpill');p.textContent=txt;p.className='pill '+(cls||'');}
@@ -756,6 +779,12 @@ function vMore(){
     <label class="field" style="margin-top:10px"><span><input type="checkbox" id="s-auto" ${S.autoSync!==false?'checked':''} style="width:auto;margin-right:8px;vertical-align:middle">Push automatically after every change</span></label>
     <div class="btns"><button class="btn ghost" id="s-clear">Forget token on this device</button></div></div>
 
+    <div class="panel"><h2>Share with my AI build loop</h2>
+    <p class="lede">Every few hours, saves a copy of your data file into your private <b>${esc(local.get(LREPOKEY)||LOOP_REPO_DEFAULT)}</b> repo, so the daily AI loop can see what you actually do and suggest what to build next. Off until you add a token.<br><br>
+    Make the token <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">here</a>: name it Cadence loop, under Repository access pick <b>Only select repositories</b> and choose <b>brain</b>, then under Permissions set <b>Contents</b> to <b>Read and write</b>. Nothing else. Paste it below.</p>
+    <label class="field"><span>Loop token, one repo only ${local.get(LTKEY)?'· saved on this device'+(local.get(LLASTKEY)?' · last copy '+new Date(Number(local.get(LLASTKEY))).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''):''}</span><input id="l-token" type="password" placeholder="${local.get(LTKEY)?'••••••••  leave blank to keep':'github_pat_…'}"></label>
+    <div class="btns"><button class="btn" id="l-save">Save and send a copy now</button><button class="btn ghost" id="l-clear">Turn off on this device</button></div></div>
+
     <div class="panel"><h2>Reminders</h2>
     ${feedUrl()?`<p class="lede"><b>Phone alerts that stay up to date:</b> tap Subscribe once. Your phone's Calendar then alerts you at each routine's time, and picks up changes you make here on its own.</p>
     <div class="btns"><a class="btn big" href="${esc(feedUrl().replace(/^https:/,'webcal:'))}">Subscribe to alerts</a></div>
@@ -888,6 +917,8 @@ document.addEventListener('click',e=>{
     else { flash('Connection saved'); pullGist(); }
   }
   if(id==='s-pull')pullGist();
+  if(id==='l-save'){const t=document.getElementById('l-token').value.trim(); if(t)local.set(LTKEY,t); if(!local.get(LTKEY)){flash('Paste a token first');return;} pushLoopCopy(true).then(render);}
+  if(id==='l-clear'){local.del(LTKEY);local.del(LLASTKEY);render();flash('AI loop copy turned off here');}
   if(id==='s-push')pushGist();
   if(id==='s-clear'){local.del(TKEY);flash('Token removed from this device');render();}
   if(id==='notif')askNotify();
