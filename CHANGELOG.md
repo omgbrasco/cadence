@@ -2,6 +2,22 @@
 
 Plain-English record of every version of this app. Newest first.
 
+## 2026-12-21 — Optional: share your data with the daily AI build loop
+
+**What changed:** New panel in **More → Share with my AI build loop**. When
+you add a token there, Cadence saves a copy of your data file into your
+private `brain` repo (`projects/cadence/cadence-data.json`) at most every
+3 hours. The daily AI loop reads it to see which routines you keep, skip,
+and when you use the app, then suggests what to build next.
+
+It's off until you add a token. That token is separate from the sync token:
+it can only touch the one repo you pick, it stays in this device's browser,
+and it's never written into any file. **Turn off on this device** removes it.
+
+**Couldn't do:** test against real GitHub (the cloud can't use your tokens).
+Tested in Chrome against a stand-in for GitHub: the copy is sent to the right
+file, contains your data and not the token, and isn't re-sent on every save.
+
 ## 2026-12-19 — Deleted routines stay deleted, and a one-tap way to clear the samples
 
 **What changed:**
