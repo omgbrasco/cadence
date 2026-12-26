@@ -75,3 +75,9 @@ private gist as the routine data, as separate files inside it:
 
 Check `feedback.json` for anything with `status:"new"` before starting
 work - that's Braedon telling you something without opening a chat.
+
+## Shipping an update
+
+Add one to the number in `const CACHE = 'cadence-vN'` in `sw.js` every time the
+app changes. That number is what tells copies already open on his phone to
+update themselves.

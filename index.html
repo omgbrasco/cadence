@@ -282,8 +282,9 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const now=()=>Date.now();
 
 /* ============ save + sync ============ */
-let st=null;
+let st=null, lastTouch=0; // lastTouch: when something was last queued to save or sync
 function save(push){
+  lastTouch=Date.now();
   S.updated=now();
   clearTimeout(st);
   st=setTimeout(async()=>{
@@ -297,6 +298,7 @@ function pill(txt,cls){const p=document.getElementById('syncpill');p.textContent
 
 let fbt=null;
 function saveFeedback(push){
+  lastTouch=Date.now();
   FB.updated=now();
   local.set(FBKEY,JSON.stringify(FB));
   clearTimeout(fbt);
@@ -317,6 +319,7 @@ function pruneEvents(list){
 let sessionStart=Date.now(), et=null;
 function track(name,props){
   if(S.track===false) return;
+  lastTouch=Date.now();
   S.events=S.events||[];
   S.events.push({id:uid(),t:Date.now(),e:name,p:props||{}});
   clearTimeout(et);
@@ -899,6 +902,26 @@ document.addEventListener('visibilitychange',()=>{
   if(!document.hidden&&local.get(TKEY)&&local.get(GKEY))pullGist(true);
 });
 
+/* ============ auto-update ============ */
+// Coming back to an open copy checks for a new version. It swaps over only when
+// nothing is half typed and nothing is waiting to sync.
+function inTheMiddle(){
+  if(editingId||Date.now()-lastTouch<6000||document.getElementById('syncpill').textContent==='syncing…')return true;
+  return [...document.querySelectorAll('input,textarea')].some(el=>el===document.activeElement||
+    (el.type==='checkbox'?el.checked!==el.defaultChecked:el.value!==el.defaultValue));
+}
+function autoUpdate(){
+  if(!('serviceWorker' in navigator))return;
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+    document.addEventListener('visibilitychange',()=>{ if(!document.hidden)reg.update().catch(()=>{}); });
+  }).catch(()=>{});
+  let had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!had){had=true;return;} // first install, nothing to refresh
+    const t=setInterval(()=>{ if(!inTheMiddle()){clearInterval(t);location.reload();} },1000);
+  });
+}
+
 /* ============ boot ============ */
 (async function(){
   const raw=await readLocal();
@@ -910,7 +933,7 @@ document.addEventListener('visibilitychange',()=>{
   ready=true; render(); scheduleAll();
   track('app_open',Object.assign({tab,cold:true},deviceKind()));
   if(local.get(TKEY)&&local.get(GKEY))pullGist(true); else pill('local only');
-  if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+  autoUpdate();
 })();
 </script>
 </body>
