@@ -76,6 +76,12 @@ private gist as the routine data, as separate files inside it:
 Check `feedback.json` for anything with `status:"new"` before starting
 work - that's Braedon telling you something without opening a chat.
 
+## The notes button
+
+`notes.js` is the studio's shared notes button, a copy of `public/notes.js` in
+omgbrasco/studio-app. Change it there, then copy it here. Never write the
+notes code in this repo: it is public.
+
 ## Shipping an update
 
 Add one to the number in `const CACHE = 'cadence-vN'` in `sw.js` every time the

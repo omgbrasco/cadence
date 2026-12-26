@@ -868,6 +868,7 @@ document.addEventListener('click',e=>{
   if(id==='fb-save'){
     const x=document.getElementById('fb-text').value.trim(); if(!x){flash('Write something first');return;}
     FB.entries.push({id:uid(),text:x,ts:now(),status:'new'}); saveFeedback(); render(); flash('Feedback saved');
+    if(window.StudioNotes&&StudioNotes.ready())StudioNotes.send(x); // also goes to the studio's notes box
   }
   if(id==='copyjson')copy(snapshot(),'Data copied');
   if(id==='copybrief')copy(brief(),'Data and prompt copied');
@@ -936,5 +937,6 @@ function autoUpdate(){
   autoUpdate();
 })();
 </script>
+<script src="notes.js" data-app="cadence"></script>
 </body>
 </html>

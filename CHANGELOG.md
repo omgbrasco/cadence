@@ -2,6 +2,18 @@
 
 Plain-English record of every version of this app. Newest first.
 
+## 2026-12-26 — A notes button on every screen
+
+**What changed:**
+- A small speech-bubble tab sits on the right edge. Tap it to leave a note,
+  and tap "Point at something" to pick the exact thing you mean. Slide it up
+  or down if it's in the way.
+- It asks for your notes code once. After that, notes go to your private
+  studio notes box, and notes saved in the Feedback tab go there too.
+- Your routines, history and sync are not touched.
+
+**Couldn't do:** test on a real iPhone. Tested in Chrome at iPhone size.
+
 ## 2026-12-26 — Open copies update themselves
 
 **What changed:**
