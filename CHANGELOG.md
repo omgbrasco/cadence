@@ -2,6 +2,37 @@
 
 Plain-English record of every version of this app. Newest first.
 
+## 2026-12-26 — Notes button kept in step
+
+**What changed:** the notes button got a small fix so its panel always shows,
+even right after a pop-up closes. Nothing else changed.
+
+**Couldn't do:** test on a real iPhone. Tested in Chrome at iPhone size.
+
+## 2026-12-26 — A notes button on every screen
+
+**What changed:**
+- A small speech-bubble tab sits on the right edge. Tap it to leave a note,
+  and tap "Point at something" to pick the exact thing you mean. Slide it up
+  or down if it's in the way.
+- It asks for your notes code once. After that, notes go to your private
+  studio notes box, and notes saved in the Feedback tab go there too.
+- Your routines, history and sync are not touched.
+
+**Couldn't do:** test on a real iPhone. Tested in Chrome at iPhone size.
+
+## 2026-12-26 — Open copies update themselves
+
+**What changed:**
+- If Cadence is still open in the background on your phone, coming back to it
+  now checks for a new version and swaps to it by itself. Before, you had to
+  close it fully first. It waits if you are typing, editing or syncing, so
+  nothing you wrote is lost. Your routines and history are not touched.
+- Cadence's offline copy no longer clears the offline copies of other apps on
+  the same web address.
+
+**Couldn't do:** test on a real iPhone or against your synced data. Tested in
+Chrome at iPhone size with sample data.
 ## 2026-12-21 — Optional: share your data with the daily AI build loop
 
 **What changed:** New panel in **More → Share with my AI build loop**. When

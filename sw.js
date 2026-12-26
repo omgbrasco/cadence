@@ -1,5 +1,6 @@
-const CACHE = 'cadence-v8';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
+// Bump this number with every change to the app: it is what tells open copies to update.
+const CACHE = 'cadence-v11';
+const ASSETS = ['./', './index.html', './notes.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   // `cache: 'reload'` bypasses the browser's own HTTP cache, so a fresh install
@@ -11,7 +12,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys =>
-    Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+    Promise.all(keys.filter(k => k.startsWith('cadence-') && k !== CACHE).map(k => caches.delete(k)))
   ).then(() => self.clients.claim()));
 });
 
