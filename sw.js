@@ -1,5 +1,5 @@
 // Bump this number with every change to the app: it is what tells open copies to update.
-const CACHE = 'cadence-v10';
+const CACHE = 'cadence-v11';
 const ASSETS = ['./', './index.html', './notes.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
