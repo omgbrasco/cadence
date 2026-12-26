@@ -120,6 +120,7 @@
   function frame(r) { box.style.cssText = 'left:' + (r.left - 4) + 'px;top:' + (r.top - 4) + 'px;width:' + (r.width + 8) + 'px;height:' + (r.height + 8) + 'px'; }
   function waiting() { return S.queue.length === 1 ? '1 note is' : S.queue.length + ' notes are'; }
   function open(app, name) {
+    place(); // a dialog that just closed may still hold us, and nothing inside it shows
     about = app && app !== APP ? { app: app, name: name || app } : null; target = null; panel.hidden = false; text.value = S.draft;
     msg.textContent = S.queue.length ? waiting() + ' saved here, waiting to send.' : ''; paint(); text.focus({ preventScroll: true });
   }

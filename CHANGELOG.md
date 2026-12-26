@@ -2,6 +2,13 @@
 
 Plain-English record of every version of this app. Newest first.
 
+## 2026-12-26 — Notes button kept in step
+
+**What changed:** the notes button got a small fix so its panel always shows,
+even right after a pop-up closes. Nothing else changed.
+
+**Couldn't do:** test on a real iPhone. Tested in Chrome at iPhone size.
+
 ## 2026-12-26 — A notes button on every screen
 
 **What changed:**
