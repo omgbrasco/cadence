@@ -45,6 +45,8 @@ It's off until you add a token. That token is separate from the sync token:
 it can only touch the one repo you pick, it stays in this device's browser,
 and it's never written into any file. **Turn off on this device** removes it.
 
+Version bumped (cadence-v12) so copies already open on your phone pick this up by themselves.
+
 **Couldn't do:** test against real GitHub (the cloud can't use your tokens).
 Tested in Chrome against a stand-in for GitHub: the copy is sent to the right
 file, contains your data and not the token, and isn't re-sent on every save.
