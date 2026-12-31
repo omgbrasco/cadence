@@ -82,8 +82,15 @@ work - that's Braedon telling you something without opening a chat.
 omgbrasco/studio-app. Change it there, then copy it here. Never write the
 notes code in this repo: it is public.
 
+## The studio's kit
+
+`kit.js` is a copy of `public/kit/kit.js` in omgbrasco/studio-app: Maker mode
+and the add-to-your-phone screen. Change it there, then copy it here. It runs
+with `stats:false`, because Cadence promises that usage never leaves the
+person's own file. Keep it that way unless Braedon says otherwise.
+
 ## Shipping an update
 
-Add one to the number in `const CACHE = 'cadence-vN'` in `sw.js` every time the
-app changes. That number is what tells copies already open on his phone to
+Add one to the number in `const CACHE = 'cadence-vN'` in `sw.js`, and to
+`build:'N'` in `index.html` (the version shown), every time the app changes. That number is what tells copies already open on his phone to
 update themselves.

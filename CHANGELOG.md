@@ -2,6 +2,20 @@
 
 Plain-English record of every version of this app. Newest first.
 
+## 2026-12-31 — Same basics as the other studio apps
+
+**What changed:**
+- The first time someone opens Cadence in a phone's browser, it shows how to
+  put it on the Home Screen. It's also at the bottom of the More tab.
+- Maker mode: the notes button now only shows for Braedon. A phone that already
+  used Cadence keeps the button. To turn it on or off, tap the version line at
+  the bottom of the More tab five times.
+- The blurry strip at the top on iPhone is fixed. It only goes away after the
+  icon is removed and added again, so download a backup first (More tab).
+
+**Couldn't do:** test on a real iPhone. Usage tracking stays private to your
+own file, so no studio stats were added.
+
 ## 2026-12-26 — Notes button kept in step
 
 **What changed:** the notes button got a small fix so its panel always shows,

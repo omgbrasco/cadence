@@ -7,7 +7,6 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0A0B10">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Cadence">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
@@ -20,6 +19,10 @@
     --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
     --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
   }
+  /* iPhones blur the top of Home Screen apps unless a full-width fixed box taller than 10px sits there. This one is
+     never painted; the iPhone only takes its color. Never add the status-bar-style tag back. */
+  #topbar{position:fixed;top:0;left:0;right:0;height:12px;z-index:1000;pointer-events:none;background-color:#0A0B10;-webkit-background-clip:text;background-clip:text}
+  :root{--kit-act:var(--pine);--kit-on:#0A0B10;--kit-bg:#1a1c24;--kit-ink:var(--ink);--kit-font:var(--sans);--kit-title:var(--serif)}
   *{box-sizing:border-box}
   html,body{background:var(--bg)}
   body{margin:0;color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.5;font-weight:500;-webkit-font-smoothing:antialiased;min-height:100vh}
@@ -157,6 +160,7 @@
 </style>
 </head>
 <body>
+<div id="topbar" aria-hidden="true"></div>
 <div class="bg"><i></i><i></i><i></i></div>
 <div class="wrap">
   <div class="masthead">
@@ -550,6 +554,16 @@ function render(){
   document.getElementById('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
   document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>`<button class="tabbtn" role="tab" aria-selected="${k===tab}" data-tab="${k}">${ICONS[k]}${k==='feedback'&&hasUnseenReport()?'<span class="tabdot"></span>':''}<span>${l}</span></button>`).join('');
   document.getElementById('view').innerHTML=({today:vToday,routines:vRoutines,insights:vInsights,feedback:vFeedback,more:vMore})[tab]();
+  const k=document.getElementById('kit'); if(k&&Kit)k.append(...Kit.rows(),Kit.version());
+}
+/* The studio's kit (kit.js, copied from studio-app): Maker mode with the notes button, and Add to my phone.
+   stats:false because Cadence keeps its own private tracking and promises nothing goes to an outside service. */
+let Kit=null;
+async function startKit(old){
+  const {kit}=await import('./kit.js');
+  Kit=kit({id:'cadence',name:'Cadence',sw:false,stats:false,build:'12',saved:'Your routines are saved in the icon you open them from'});
+  if(tab==='more'&&!inTheMiddle())render();
+  Kit.begin({first:!old,maker:old}); // whoever already used Cadence had the notes button
 }
 function chipRail(){
   return `<div class="chiprail">${CAD.map(c=>{
@@ -770,7 +784,7 @@ function vMore(){
     <div class="panel"><h2>Install as an app</h2>
     <p class="lede">iPhone: open in Safari, tap Share, then Add to Home Screen.<br>
     Android: Chrome menu, then Install app.<br>
-    Windows or Mac: Chrome or Edge, install icon in the address bar.</p></div>
+    Windows or Mac: Chrome or Edge, install icon in the address bar.</p><div id="kit"></div></div>
 
     <div class="panel"><h2>Start with your own routines</h2>
     <p class="lede">Cadence comes with example routines. This removes the ones you never checked off and keeps everything you added or used.</p>
@@ -907,7 +921,7 @@ document.addEventListener('visibilitychange',()=>{
 // Coming back to an open copy checks for a new version. It swaps over only when
 // nothing is half typed and nothing is waiting to sync.
 function inTheMiddle(){
-  if(editingId||Date.now()-lastTouch<6000||document.getElementById('syncpill').textContent==='syncing…')return true;
+  if(editingId||document.querySelector('dialog[open]')||Date.now()-lastTouch<6000||document.getElementById('syncpill').textContent==='syncing…')return true;
   return [...document.querySelectorAll('input,textarea')].some(el=>el===document.activeElement||
     (el.type==='checkbox'?el.checked!==el.defaultChecked:el.value!==el.defaultValue));
 }
@@ -935,8 +949,9 @@ function autoUpdate(){
   track('app_open',Object.assign({tab,cold:true},deviceKind()));
   if(local.get(TKEY)&&local.get(GKEY))pullGist(true); else pill('local only');
   autoUpdate();
+  startKit(!!raw).catch(()=>{});
 })();
 </script>
-<script src="notes.js" data-app="cadence"></script>
+<script src="notes.js" data-app="cadence" data-hidden></script>
 </body>
 </html>
